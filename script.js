@@ -16,6 +16,7 @@
   let best = Number(localStorage.getItem(bestKey)) || 0;
   let relays = [];
   let selected = 0;
+  let selectedHand = 0;
   let splitArmed = false;
   let elapsed = 0;
   let remaining = 120;
@@ -123,13 +124,15 @@
     ctx.shadowBlur = 11;
     ctx.fill();
     ctx.restore();
-    if (opts.split && !synced) {
+    if (opts.split && Number.isFinite(opts.splitAngle) && !synced) {
       ctx.save();
-      ctx.rotate(handAngle + .24);
+      ctx.rotate(opts.splitAngle - Math.PI / 2);
       ctx.beginPath();
-      ctx.moveTo(0, 4); ctx.lineTo(0, -radius * .67);
-      ctx.strokeStyle = "rgba(164,245,194,.75)";
-      ctx.lineWidth = 2;
+      ctx.moveTo(0, 4); ctx.lineTo(0, -radius * .78);
+      ctx.strokeStyle = opts.activeHand === 1 ? "#a4f5c2" : "rgba(164,245,194,.55)";
+      ctx.lineWidth = opts.activeHand === 1 ? 3 : 2;
+      ctx.shadowColor = "#a4f5c2";
+      ctx.shadowBlur = opts.activeHand === 1 ? 10 : 0;
       ctx.setLineDash([4, 4]);
       ctx.stroke();
       ctx.restore();
@@ -243,7 +246,9 @@
       const near = !relay.synced && delta < (level === 1 ? .55 : .4);
       machine(relay.x, relay.y, level === 1 ? 55 : 49, relAngle, {
         selected: i === selected, synced: relay.synced, label: relay.label,
-        split: i === selected && splitArmed
+        split: i === selected && splitArmed,
+        splitAngle: relay.splitAngle,
+        activeHand: selectedHand
       });
       if (i === selected && !relay.synced) {
         roundedRect(relay.x - 54, relay.y - 91, 108, 6, 3, "rgba(13,31,29,.7)");
@@ -348,20 +353,21 @@
     phaseClock = 0;
     phase = "EXPANSION";
     selected = 0;
+    selectedHand = 0;
     splitArmed = false;
     notice = "SELECT A RELAY, TUNE ITS HAND, THEN SPLIT & LOCK.";
     noticeTimer = 3.8;
     geysers.forEach((g, i) => { g.height = 0; g.cooldown = 5 + i * 4 + Math.random() * 4; });
     relays = which === 1
       ? [
-          { label: "RELAY A", x: 630, y: 350, angle: rand(0, TAU), speed: 1.35, synced: false },
-          { label: "RELAY B", x: 930, y: 350, angle: rand(0, TAU), speed: 1.68, synced: false }
+          { label: "RELAY A", x: 630, y: 350, angle: rand(0, TAU), splitAngle: null, speed: 1.35, synced: false },
+          { label: "RELAY B", x: 930, y: 350, angle: rand(0, TAU), splitAngle: null, speed: 1.68, synced: false }
         ]
       : [
-          { label: "NORTH A", x: 570, y: 264, angle: rand(0, TAU), speed: 2.36, synced: false },
-          { label: "NORTH B", x: 910, y: 264, angle: rand(0, TAU), speed: 2.69, synced: false },
-          { label: "SOUTH A", x: 570, y: 457, angle: rand(0, TAU), speed: 2.12, synced: false },
-          { label: "SOUTH B", x: 910, y: 457, angle: rand(0, TAU), speed: 2.52, synced: false }
+          { label: "NORTH A", x: 570, y: 264, angle: rand(0, TAU), splitAngle: null, speed: 2.36, synced: false },
+          { label: "NORTH B", x: 910, y: 264, angle: rand(0, TAU), splitAngle: null, speed: 2.69, synced: false },
+          { label: "SOUTH A", x: 570, y: 457, angle: rand(0, TAU), splitAngle: null, speed: 2.12, synced: false },
+          { label: "SOUTH B", x: 910, y: 457, angle: rand(0, TAU), splitAngle: null, speed: 2.52, synced: false }
         ];
     masterSpeed = which === 1 ? 1.62 : 2.55;
     playTone(480, .1);
@@ -451,7 +457,12 @@
       }
       const speedFactor = phase === "EXPANSION" ? 1.27 : .76;
       masterAngle = wrapAngle(masterAngle + masterSpeed * speedFactor * dt);
-      relays.forEach(r => { if (!r.synced) r.angle = wrapAngle(r.angle + r.speed * speedFactor * dt); });
+      relays.forEach(r => {
+        if (r.synced) return;
+        const rotation = r.speed * speedFactor * dt;
+        r.angle = wrapAngle(r.angle + rotation);
+        if (r.splitAngle !== null) r.splitAngle = wrapAngle(r.splitAngle + rotation * 1.035);
+      });
       if (level === 2) geysers.forEach(g => {
         g.cooldown -= dt;
         if (g.cooldown <= 0) {
@@ -531,8 +542,8 @@
     if (state !== "playing") return;
     const relay = relays[selected];
     if (!relay || relay.synced) { showNotice("SELECT AN UNSYNCHRONIZED RELAY FIRST."); return; }
-    relay.angle = wrapAngle(relay.angle + direction * .105);
-    splitArmed = false;
+    if (splitArmed && selectedHand === 1) relay.splitAngle = wrapAngle(relay.splitAngle + direction * .105);
+    else relay.angle = wrapAngle(relay.angle + direction * .105);
   }
 
   window.addEventListener("keydown", event => {
@@ -541,6 +552,12 @@
     if (event.key === "Escape") {
       if (state === "playing") state = "paused";
       else if (state === "paused") state = "playing";
+      return;
+    }
+    if (event.key === "Tab" && state === "playing" && splitArmed) {
+      event.preventDefault();
+      selectedHand = (selectedHand + 1) % 2;
+      showNotice(`TUNING HAND ${selectedHand + 1}.`);
       return;
     }
     if (event.key.toLowerCase() === "r" && ["playing", "paused", "gameover", "complete"].includes(state)) { initializeLevel(level); return; }
