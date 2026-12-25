@@ -259,7 +259,9 @@
     }
     roundedRect(388, 624, 419, 58, 13, "rgba(9,27,27,.82)", "rgba(190,229,199,.13)");
     text("↑ / CLICK SELECT", 489, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
-    text("←  →  TUNE", 489, 662, 11, "#e7eee0", "center", 600, "DM Mono, Consolas, monospace");
+    text("TUNE", 489, 662, 11, "#e7eee0", "center", 600, "DM Mono, Consolas, monospace");
+    button("←", 402, 643, 35, 29, "tune-left", false);
+    button("→", 541, 643, 35, 29, "tune-right", false);
     text("SPACE", 684, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
     text(splitArmed ? "LOCK IT!" : "SPLIT HAND", 684, 662, 11, splitArmed ? "#a4f5c2" : "#f6d58e", "center", 700, "DM Mono, Consolas, monospace");
     button(splitArmed ? "LOCK RELAY" : "SPLIT HAND", 841, 628, 145, 47, "activate", true);
@@ -516,11 +518,21 @@
       case "resume": state = "playing"; break;
       case "restart": initializeLevel(level); break;
       case "activate": activate(); break;
+      case "tune-left": tuneSelected(-1); break;
+      case "tune-right": tuneSelected(1); break;
       case "sound":
         soundOn = !soundOn;
         if (soundOn && audioContext && audioContext.state === "suspended") audioContext.resume();
         break;
     }
+  }
+
+  function tuneSelected(direction) {
+    if (state !== "playing") return;
+    const relay = relays[selected];
+    if (!relay || relay.synced) { showNotice("SELECT AN UNSYNCHRONIZED RELAY FIRST."); return; }
+    relay.angle = wrapAngle(relay.angle + direction * .105);
+    splitArmed = false;
   }
 
   window.addEventListener("keydown", event => {
@@ -546,10 +558,7 @@
       }
       splitArmed = false;
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      const relay = relays[selected];
-      if (!relay || relay.synced) { showNotice("SELECT AN UNSYNCHRONIZED RELAY FIRST."); return; }
-      relay.angle = wrapAngle(relay.angle + (event.key === "ArrowRight" ? .105 : -.105));
-      splitArmed = false;
+      tuneSelected(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.code === "Space") activate();
   });
 })();
