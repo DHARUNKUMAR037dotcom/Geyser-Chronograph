@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  --ink: #e8f4e9;
+  --muted: #8ca5a0;
+  --mint: #a4f5c2;
+  --border: rgba(195, 234, 213, .15);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(14px, 3vw, 42px) 18px 24px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(35, 91, 77, .35), transparent 55%),
+    #0b181b;
+}
+
+.game-shell { width: min(1200px, 100%); margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 14px; padding: 0 3px 17px; }
+.brand-mark { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid rgba(164,245,194,.35); border-radius: 13px; color: var(--mint); background: rgba(164,245,194,.08); font-size: 23px; }
+.brand h1 { margin: 0; font-size: clamp(16px, 2.1vw, 21px); font-weight: 800; letter-spacing: .12em; }
+.brand h1 span { color: var(--mint); }
+.brand p, .frame-caption, footer { font-family: "DM Mono", Consolas, monospace; letter-spacing: .1em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+.live-tag { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: #a1c3ac; font: 10px "DM Mono", Consolas, monospace; letter-spacing: .09em; }
+.live-tag i { width: 7px; height: 7px; border-radius: 50%; background: #75e8a4; box-shadow: 0 0 11px #75e8a4; animation: blink 1.8s infinite; }
+.game-frame { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: #142a2a; box-shadow: 0 25px 80px rgba(0,0,0,.4), 0 0 0 5px rgba(255,255,255,.015); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; touch-action: manipulation; cursor: crosshair; }
+.frame-caption { display: flex; justify-content: space-between; padding: 10px 15px; color: #72908a; background: rgba(5,18,19,.78); font-size: 9px; }
+footer { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px 0; color: #69817d; font-size: 9px; }
+
+@keyframes blink { 50% { opacity: .35; } }
+
+@media (max-width: 650px) {
+  body { padding: 14px 9px 18px; }
+  .brand { gap: 9px; padding-bottom: 12px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+  .brand p { font-size: 7px; letter-spacing: .04em; }
+  .live-tag { font-size: 8px; gap: 5px; }
+  .frame-caption { font-size: 7px; padding: 8px 9px; }
+  footer { flex-direction: column; font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

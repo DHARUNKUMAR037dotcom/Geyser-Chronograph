@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10262a">
+  <meta name="description" content="A colorful geothermal timing arcade game. Tune steam relays to the geyser's master beat.">
+  <title>Geyser Chronograph</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <div>
+        <h1>GEYSER <span>CHRONOGRAPH</span></h1>
+        <p>GEOTHERMAL RELAY CONTROL • FIELD STATION 07</p>
+      </div>
+      <span class="live-tag"><i></i> SYSTEM ONLINE</span>
+    </header>
+    <section class="game-frame" aria-label="Geyser Chronograph game">
+      <canvas id="game" width="1200" height="720" aria-label="Geyser Chronograph game canvas">
+        Your browser does not support HTML Canvas.
+      </canvas>
+      <div class="frame-caption"><span>THERMAL BASIN / NORTH RIDGE</span><span>REV 2.4&nbsp; • &nbsp;100% STEAM POWER</span></div>
+    </section>
+    <footer><span>AN EXPEDITION IN PERFECT TIMING</span><span>↑ SELECT &nbsp; ← → TUNE &nbsp; SPACE SPLIT / LOCK &nbsp; ESC PAUSE</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
