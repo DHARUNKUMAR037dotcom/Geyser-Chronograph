@@ -260,14 +260,14 @@
       roundedRect(26, 508, 310, 83, 13, "rgba(10,30,29,.75)", "rgba(190,229,199,.16)");
       text("SELECTED RELAY", 43, 528, 9, "#9fbaaa", "left", 500, "DM Mono, Consolas, monospace");
       text(active.label, 43, 552, 16, active.synced ? "#a4f5c2" : "#f4e8d0", "left", 700);
-      text(active.synced ? "SIGNAL STABLE — NICE WORK!" : splitArmed ? "HAND SPLIT. LOCK IT ON THE BEAT!" : "TUNE PHASE, THEN SPLIT & LOCK", 43, 575, 9, active.synced ? "#a4f5c2" : "#c7d1b8", "left", 500, "DM Mono, Consolas, monospace");
+      text(active.synced ? "SIGNAL STABLE — NICE WORK!" : splitArmed ? `HAND ${selectedHand + 1} ACTIVE • TAB SWITCH • SPACE LOCK` : "TUNE PHASE, THEN SPLIT & LOCK", 43, 575, 9, active.synced ? "#a4f5c2" : "#c7d1b8", "left", 500, "DM Mono, Consolas, monospace");
     }
     roundedRect(388, 624, 419, 58, 13, "rgba(9,27,27,.82)", "rgba(190,229,199,.13)");
     text("↑ / CLICK SELECT", 489, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
     text("TUNE", 489, 662, 11, "#e7eee0", "center", 600, "DM Mono, Consolas, monospace");
     button("←", 402, 643, 35, 29, "tune-left", false);
     button("→", 541, 643, 35, 29, "tune-right", false);
-    text("SPACE", 684, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
+    text(splitArmed ? "TAB / SPACE" : "SPACE", 684, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
     text(splitArmed ? "LOCK IT!" : "SPLIT HAND", 684, 662, 11, splitArmed ? "#a4f5c2" : "#f6d58e", "center", 700, "DM Mono, Consolas, monospace");
     button(splitArmed ? "LOCK RELAY" : "SPLIT HAND", 841, 628, 145, 47, "activate", true);
     button("PAUSE  [ESC]", 1001, 628, 177, 47, "pause", false);
@@ -299,7 +299,7 @@
     const lines = [
       ["01", "SELECT A RELAY", "↑ cycles targets; click a dial to select it."],
       ["02", "TUNE THE PHASE", "Tap ← / → until its hand tracks the master."],
-      ["03", "SPLIT, THEN LOCK", "Press SPACE once to split the hand, again on-beat to lock."],
+      ["03", "SPLIT, THEN LOCK", "Press SPACE to split, TAB to switch hands, SPACE to lock."],
       ["04", "WATCH THE BASIN", "Expansion speeds the beat. Level 2 pressure is a countdown."]
     ];
     lines.forEach((line, i) => {
