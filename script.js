@@ -380,14 +380,21 @@
     const relay = relays[selected];
     if (!relay || relay.synced) { showNotice("THAT RELAY IS ALREADY LOCKED."); splitArmed = false; return; }
     if (!splitArmed) {
+      relay.splitAngle = wrapAngle(relay.angle + .18);
       splitArmed = true;
-      showNotice("HAND SPLIT — LOCK IT WHEN THE DIALS AGREE.");
+      selectedHand = 1;
+      showNotice("HAND SPLIT — TAB TO SWITCH HANDS, SPACE TO LOCK.");
       return;
     }
-    const error = angleDistance(relay.angle, masterAngle);
+    const primaryError = angleDistance(relay.angle, masterAngle);
+    const splitError = angleDistance(relay.splitAngle, masterAngle);
+    const error = Math.max(primaryError, splitError);
     const tolerance = level === 1 ? .38 : .27;
     if (error <= tolerance) {
       relay.synced = true;
+      relay.splitAngle = null;
+      splitArmed = false;
+      selectedHand = 0;
       score += 100;
       if (error <= tolerance * .38) {
         score += 200;
@@ -412,7 +419,6 @@
       playTone(180, .12);
       spawnSteam(300 + Math.random() * 500, 450, 13);
     }
-    splitArmed = false;
   }
 
   function updateBest() {
