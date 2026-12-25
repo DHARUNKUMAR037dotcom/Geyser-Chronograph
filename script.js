@@ -10,9 +10,11 @@
   const particles = [];
   const geysers = [{ x: 405, height: 0, cooldown: 4.5 }, { x: 1060, height: 0, cooldown: 8 }];
   const bestKey = "geyserChronographBest";
+  const soundKey = "geyserChronographSound";
   let state = "menu";
   let level = 1;
   let score = 0;
+  let levelStartScore = 0;
   let best = readBestScore();
   let relays = [];
   let selected = 0;
@@ -25,12 +27,13 @@
   let phase = "EXPANSION";
   let shake = 0;
   let flash = 0;
+  let transition = 0;
   let notice = "";
   let noticeTimer = 0;
   let lastTime = 0;
   let totalTime = 0;
   let completedLevel = 0;
-  let soundOn = false;
+  let soundOn = readSoundSetting();
   let audioContext = null;
   let pointer = { x: 0, y: 0 };
 
@@ -46,6 +49,15 @@
     } catch (error) {
       console.warn("Best-score storage is unavailable; the score will be kept for this session only.", error);
       return 0;
+    }
+  }
+
+  function readSoundSetting() {
+    try {
+      return localStorage.getItem(soundKey) === "on";
+    } catch (error) {
+      console.warn("Sound preference storage is unavailable.", error);
+      return false;
     }
   }
 
@@ -370,16 +382,23 @@
       }
       if (state === "paused") drawOverlay("PAUSED", "Take a breath. The geysers can wait.", [{ label: "RESUME", action: "resume" }, { label: "RESTART", action: "restart" }]);
       if (state === "complete") drawOverlay("BASIN STABLE!", completedLevel === 1 ? "Training complete. Ready for the ridge?" : "You synchronized every relay!", completedLevel === 1
-        ? [{ label: "NEXT: ADVANCED", action: "level2" }, { label: "REPLAY", action: "restart" }]
+        ? [{ label: "NEXT: ADVANCED", action: "next-level" }, { label: "REPLAY", action: "restart" }]
         : [{ label: "PLAY AGAIN", action: "restart" }, { label: "MAIN MENU", action: "menu" }]);
       if (state === "gameover") drawOverlay("PRESSURE CRITICAL", `The eruption won this round. Final score: ${score}`, [{ label: "RETRY LEVEL", action: "restart" }, { label: "MAIN MENU", action: "menu" }]);
+    }
+    if (transition > 0) {
+      ctx.fillStyle = `rgba(6,18,19,${transition})`;
+      ctx.fillRect(0, 0, W, H);
     }
     ctx.restore();
   }
 
-  function initializeLevel(which) {
+  function initializeLevel(which, restarting = false) {
+    if (restarting) score = levelStartScore;
+    else levelStartScore = score;
     level = which;
     state = "playing";
+    transition = 1;
     elapsed = 0;
     remaining = which === 1 ? 120 : 90;
     masterAngle = 0;
@@ -388,8 +407,10 @@
     selected = 0;
     selectedHand = 0;
     splitArmed = false;
-    notice = "SELECT A RELAY, TUNE ITS HAND, THEN SPLIT & LOCK.";
-    noticeTimer = 3.8;
+    notice = which === 1
+      ? "TRAINING 1/2: TUNE RELAY A, THEN SPLIT AND MATCH BOTH HANDS."
+      : "CHALLENGE: FOUR RELAYS, TEMPERATURE SHIFTS, 90-SECOND PRESSURE.";
+    noticeTimer = 5;
     geysers.forEach((g, i) => { g.height = 0; g.cooldown = 5 + i * 4 + Math.random() * 4; });
     relays = which === 1
       ? [
@@ -503,6 +524,7 @@
       if (phaseClock > (level === 1 ? 8 : 5)) {
         phaseClock = 0;
         phase = phase === "EXPANSION" ? "CONTRACTION" : "EXPANSION";
+        showNotice(phase === "EXPANSION" ? "EXPANSION — MASTER BEAT SPEEDING UP." : "CONTRACTION — MASTER BEAT SLOWING DOWN.");
       }
       const speedFactor = phase === "EXPANSION" ? 1.27 : .76;
       masterAngle = wrapAngle(masterAngle + masterSpeed * speedFactor * dt);
@@ -538,6 +560,7 @@
     else notice = "";
     shake = Math.max(0, shake - dt * 18);
     flash = Math.max(0, flash - dt);
+    transition = Math.max(0, transition - dt * 1.8);
   }
 
   function frame(timestamp) {
@@ -574,20 +597,28 @@
 
   function perform(action) {
     switch (action) {
-      case "level1": initializeLevel(1); break;
-      case "level2": initializeLevel(2); break;
+      case "level1": score = 0; initializeLevel(1); break;
+      case "level2": score = 0; initializeLevel(2); break;
+      case "next-level": initializeLevel(2); break;
       case "how": state = "how"; break;
       case "menu": state = "menu"; splitArmed = false; break;
       case "pause": if (state === "playing") state = "paused"; break;
       case "resume": state = "playing"; break;
-      case "restart": initializeLevel(level); break;
+      case "restart": initializeLevel(level, true); break;
       case "activate": activate(); break;
       case "tune-left": tuneSelected(-1); break;
       case "tune-right": tuneSelected(1); break;
       case "switch-hand": switchHand(); break;
       case "sound":
         soundOn = !soundOn;
-        if (soundOn && audioContext && audioContext.state === "suspended") audioContext.resume();
+        try {
+          localStorage.setItem(soundKey, soundOn ? "on" : "off");
+        } catch (error) {
+          console.warn("Could not save the sound preference.", error);
+        }
+        if (soundOn && audioContext && audioContext.state === "suspended") {
+          audioContext.resume().catch(error => console.warn("Audio context could not resume.", error));
+        }
         break;
     }
   }
@@ -622,9 +653,9 @@
       switchHand();
       return;
     }
-    if (event.key.toLowerCase() === "r" && ["playing", "paused", "gameover", "complete"].includes(state)) { initializeLevel(level); return; }
+    if (event.key.toLowerCase() === "r" && ["playing", "paused", "gameover", "complete"].includes(state)) { initializeLevel(level, true); return; }
     if (event.key === "Enter") {
-      if (state === "menu") initializeLevel(1);
+      if (state === "menu") { score = 0; initializeLevel(1); }
       else if (state === "paused") state = "playing";
       else if (state === "complete" && completedLevel === 1) initializeLevel(2);
       return;
