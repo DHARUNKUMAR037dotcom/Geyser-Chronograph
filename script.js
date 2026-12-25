@@ -522,6 +522,7 @@
   }
 
   function spawnSteam(x, y, count) {
+    if (particles.length > 160) particles.splice(0, particles.length - 160);
     for (let i = 0; i < count; i++) particles.push({ x, y, vx: rand(-34, 34), vy: rand(-70, -18), life: rand(.65, 1.5), max: 1.5, size: rand(4, 12) });
   }
 
