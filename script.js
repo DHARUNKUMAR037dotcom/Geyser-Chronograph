@@ -278,6 +278,7 @@
     button("←", 402, 643, 35, 29, "tune-left", false);
     button("→", 541, 643, 35, 29, "tune-right", false);
     text(splitArmed ? "TAB / SPACE" : "SPACE", 684, 643, 9, "#a9c5b2", "center", 500, "DM Mono, Consolas, monospace");
+    button("TAB", 590, 643, 47, 29, "switch-hand", false);
     text(splitArmed ? "LOCK IT!" : "SPLIT HAND", 684, 662, 11, splitArmed ? "#a4f5c2" : "#f6d58e", "center", 700, "DM Mono, Consolas, monospace");
     button(splitArmed ? "LOCK RELAY" : "SPLIT HAND", 841, 628, 145, 47, "activate", true);
     button("PAUSE  [ESC]", 1001, 628, 177, 47, "pause", false);
@@ -561,6 +562,7 @@
       case "activate": activate(); break;
       case "tune-left": tuneSelected(-1); break;
       case "tune-right": tuneSelected(1); break;
+      case "switch-hand": switchHand(); break;
       case "sound":
         soundOn = !soundOn;
         if (soundOn && audioContext && audioContext.state === "suspended") audioContext.resume();
@@ -576,6 +578,15 @@
     else relay.angle = wrapAngle(relay.angle + direction * .105);
   }
 
+  function switchHand() {
+    if (state !== "playing" || !splitArmed) {
+      showNotice("SPLIT A HAND BEFORE SWITCHING TARGETS.");
+      return;
+    }
+    selectedHand = (selectedHand + 1) % 2;
+    showNotice(`TUNING HAND ${selectedHand + 1}.`);
+  }
+
   window.addEventListener("keydown", event => {
     if (["ArrowUp", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
     if (event.repeat && [" ", "ArrowUp"].includes(event.key)) return;
@@ -586,8 +597,7 @@
     }
     if (event.key === "Tab" && state === "playing" && splitArmed) {
       event.preventDefault();
-      selectedHand = (selectedHand + 1) % 2;
-      showNotice(`TUNING HAND ${selectedHand + 1}.`);
+      switchHand();
       return;
     }
     if (event.key.toLowerCase() === "r" && ["playing", "paused", "gameover", "complete"].includes(state)) { initializeLevel(level); return; }
