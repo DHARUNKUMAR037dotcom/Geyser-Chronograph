@@ -71,6 +71,10 @@
   window.addEventListener("resize", resize);
   resize();
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "playing") state = "paused";
+  });
+
   function roundedRect(x, y, w, h, r, fill, stroke, lineWidth = 1) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
