@@ -119,7 +119,7 @@
     ctx.lineTo(2, -radius * .73);
     ctx.lineTo(2, 5);
     ctx.closePath();
-    ctx.fillStyle = master ? "#ffd278" : synced ? "#a4f5c2" : "#f4b886";
+    ctx.fillStyle = master ? "#ffd278" : synced || (active && opts.split && opts.activeHand === 0) ? "#a4f5c2" : "#f4b886";
     ctx.shadowColor = ctx.fillStyle;
     ctx.shadowBlur = 11;
     ctx.fill();
@@ -220,6 +220,10 @@
     roundedRect(905, 42, 212, 7, 4, "rgba(8,24,23,.7)");
     roundedRect(905, 42, 212 * clamp(remaining / (level === 1 ? 120 : 90), 0, 1), 7, 4, remaining < 20 ? "#ff886e" : "#9bedb7");
     text(phase, 1012, 66, 10, phase === "EXPANSION" ? "#ffcc7c" : "#91dcf1", "center", 700, "DM Mono, Consolas, monospace");
+    const phaseDuration = level === 1 ? 8 : 5;
+    const phaseProgress = clamp(phaseClock / phaseDuration, 0, 1);
+    roundedRect(962, 78, 100, 4, 2, "rgba(8,24,23,.7)");
+    roundedRect(962, 78, 100 * phaseProgress, 2, 1, phase === "EXPANSION" ? "#ffcc7c" : "#91dcf1");
     text(`BEST ${String(best).padStart(5, "0")}`, 1154, 28, 9, "#9cb9a6", "right", 500, "DM Mono, Consolas, monospace");
     text(`${relays.filter(r => r.synced).length} / ${relays.length} RELAYS LOCKED`, 1154, 58, 10, "#c8e5ce", "right", 600, "DM Mono, Consolas, monospace");
     button("Ⅱ", 1141, 71, 37, 27, "pause", false);
@@ -242,7 +246,9 @@
     ctx.setLineDash([]);
     relays.forEach((relay, i) => {
       const relAngle = wrapAngle(relay.angle);
-      const delta = angleDistance(relAngle, masterAngle);
+      const primaryDelta = angleDistance(relAngle, masterAngle);
+      const splitDelta = relay.splitAngle === null ? 0 : angleDistance(relay.splitAngle, masterAngle);
+      const delta = Math.max(primaryDelta, splitDelta);
       const near = !relay.synced && delta < (level === 1 ? .55 : .4);
       machine(relay.x, relay.y, level === 1 ? 55 : 49, relAngle, {
         selected: i === selected, synced: relay.synced, label: relay.label,
@@ -252,7 +258,11 @@
       });
       if (i === selected && !relay.synced) {
         roundedRect(relay.x - 54, relay.y - 91, 108, 6, 3, "rgba(13,31,29,.7)");
-        roundedRect(relay.x - 54, relay.y - 91, 108 * clamp(1 - delta / Math.PI, 0, 1), 6, 3, near ? "#a4f5c2" : "#f3b77f");
+        roundedRect(relay.x - 54, relay.y - 91, 108 * clamp(1 - primaryDelta / Math.PI, 0, 1), 6, 3, primaryDelta < .4 ? "#a4f5c2" : "#f3b77f");
+        if (splitArmed) {
+          roundedRect(relay.x - 54, relay.y - 82, 108, 4, 2, "rgba(13,31,29,.7)");
+          roundedRect(relay.x - 54, relay.y - 82, 108 * clamp(1 - splitDelta / Math.PI, 0, 1), 4, 2, splitDelta < .4 ? "#a4f5c2" : "#97d9e8");
+        }
       }
     });
     const active = relays[selected];
@@ -335,6 +345,10 @@
     else if (state === "how") drawHow();
     else if (["playing", "paused", "complete", "gameover"].includes(state)) {
       drawGame();
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(190,255,209,${flash * .34})`;
+        ctx.fillRect(0, 0, W, H);
+      }
       if (state === "paused") drawOverlay("PAUSED", "Take a breath. The geysers can wait.", [{ label: "RESUME", action: "resume" }, { label: "RESTART", action: "restart" }]);
       if (state === "complete") drawOverlay("BASIN STABLE!", completedLevel === 1 ? "Training complete. Ready for the ridge?" : "You synchronized every relay!", completedLevel === 1
         ? [{ label: "NEXT: ADVANCED", action: "level2" }, { label: "REPLAY", action: "restart" }]
@@ -430,6 +444,12 @@
 
   function showNotice(message) { notice = message; noticeTimer = 2.2; }
 
+  function cancelSplit() {
+    if (relays[selected] && !relays[selected].synced) relays[selected].splitAngle = null;
+    splitArmed = false;
+    selectedHand = 0;
+  }
+
   function playTone(frequency, duration) {
     if (!soundOn) return;
     try {
@@ -520,7 +540,11 @@
     }
     if (state === "playing") {
       const clickedRelay = relays.findIndex(r => Math.hypot(p.x - r.x, p.y - r.y) < 65);
-      if (clickedRelay >= 0) { selected = clickedRelay; splitArmed = false; return; }
+      if (clickedRelay >= 0) {
+        cancelSplit();
+        selected = clickedRelay;
+        return;
+      }
       if (p.x > 825 && p.y > 595 && p.y < 700) activate();
     }
   });
@@ -579,7 +603,7 @@
         const index = (selected + i) % relays.length;
         if (!relays[index].synced) { selected = index; break; }
       }
-      splitArmed = false;
+      cancelSplit();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       tuneSelected(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.code === "Space") activate();
