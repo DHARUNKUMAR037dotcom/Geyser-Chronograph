@@ -13,7 +13,7 @@
   let state = "menu";
   let level = 1;
   let score = 0;
-  let best = Number(localStorage.getItem(bestKey)) || 0;
+  let best = readBestScore();
   let relays = [];
   let selected = 0;
   let selectedHand = 0;
@@ -38,6 +38,16 @@
   const wrapAngle = (n) => ((n % TAU) + TAU) % TAU;
   const angleDistance = (a, b) => Math.abs(((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI);
   const rand = (min, max) => min + Math.random() * (max - min);
+
+  function readBestScore() {
+    try {
+      const saved = Number(localStorage.getItem(bestKey));
+      return Number.isSafeInteger(saved) && saved > 0 ? saved : 0;
+    } catch (error) {
+      console.warn("Best-score storage is unavailable; the score will be kept for this session only.", error);
+      return 0;
+    }
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -447,7 +457,11 @@
   function updateBest() {
     if (score > best) {
       best = score;
-      localStorage.setItem(bestKey, String(best));
+      try {
+        localStorage.setItem(bestKey, String(best));
+      } catch (error) {
+        console.warn("Could not save the best score to local storage.", error);
+      }
     }
   }
 
