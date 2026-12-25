@@ -32,6 +32,7 @@ body {
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; touch-action: manipulation; cursor: crosshair; }
 .frame-caption { display: flex; justify-content: space-between; padding: 10px 15px; color: #72908a; background: rgba(5,18,19,.78); font-size: 9px; }
 footer { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px 0; color: #69817d; font-size: 9px; }
+noscript { display: block; margin: 12px auto 0; max-width: 1200px; color: #ffd18a; text-align: center; }
 
 @keyframes blink { 50% { opacity: .35; } }
 
