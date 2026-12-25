@@ -191,6 +191,12 @@
     ctx.fillStyle = "#243a35";
     ctx.beginPath(); ctx.ellipse(g.x, 513, 44, 13, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.ellipse(g.x, 511, 24, 6, 0, 0, TAU); ctx.fillStyle = "#85dec4"; ctx.fill();
+    if (level === 2 && state === "playing" && g.cooldown <= 2 && h < 20) {
+      const warning = .5 + .5 * Math.sin(totalTime * 12);
+      ctx.beginPath(); ctx.ellipse(g.x, 511, 34 + warning * 7, 10 + warning * 3, 0, 0, TAU);
+      ctx.strokeStyle = `rgba(255,195,112,${.35 + warning * .5})`; ctx.lineWidth = 2; ctx.stroke();
+      text("!", g.x, 479, 15, `rgba(255,212,137,${.65 + warning * .35})`, "center", 800);
+    }
     if (h > 2) {
       const plume = ctx.createLinearGradient(g.x, 510 - h, g.x, 515);
       plume.addColorStop(0, "rgba(255,255,255,.03)"); plume.addColorStop(.45, "rgba(231,255,239,.67)"); plume.addColorStop(1, "rgba(163,239,210,.25)");
@@ -216,9 +222,11 @@
     text(String(score).padStart(5, "0"), 470, 53, 22, "#f5d58b", "center", 700, "DM Mono, Consolas, monospace");
     text("MASTER BEAT", 625, 26, 9, "#a7bdb0", "center", 500, "DM Mono, Consolas, monospace");
     text(`${Math.round(wrapAngle(masterAngle) / TAU * 360)}°`, 625, 53, 20, "#ffd278", "center", 700, "DM Mono, Consolas, monospace");
-    text(level === 2 ? `PRESSURE ${Math.ceil(remaining)}s` : `TIME ${Math.ceil(remaining)}s`, 1010, 28, 11, remaining < 20 ? "#ff947f" : "#e4ece0", "center", 600, "DM Mono, Consolas, monospace");
+    const urgent = remaining < 20;
+    const urgency = .55 + .45 * Math.sin(totalTime * 8);
+    text(level === 2 ? `PRESSURE ${Math.ceil(remaining)}s` : `TIME ${Math.ceil(remaining)}s`, 1010, 28, 11, urgent ? `rgba(255,116,94,${urgency})` : "#e4ece0", "center", 600, "DM Mono, Consolas, monospace");
     roundedRect(905, 42, 212, 7, 4, "rgba(8,24,23,.7)");
-    roundedRect(905, 42, 212 * clamp(remaining / (level === 1 ? 120 : 90), 0, 1), 7, 4, remaining < 20 ? "#ff886e" : "#9bedb7");
+    roundedRect(905, 42, 212 * clamp(remaining / (level === 1 ? 120 : 90), 0, 1), 7, 4, urgent ? `rgba(255,116,94,${urgency})` : "#9bedb7");
     text(phase, 1012, 66, 10, phase === "EXPANSION" ? "#ffcc7c" : "#91dcf1", "center", 700, "DM Mono, Consolas, monospace");
     const phaseDuration = level === 1 ? 8 : 5;
     const phaseProgress = clamp(phaseClock / phaseDuration, 0, 1);
@@ -309,8 +317,8 @@
     text("READ THE BEAT", 600, 194, 31, "#eff5dc", "center", 800);
     const lines = [
       ["01", "SELECT A RELAY", "↑ cycles targets; click a dial to select it."],
-      ["02", "TUNE THE PHASE", "Tap ← / → until its hand tracks the master."],
-      ["03", "SPLIT, THEN LOCK", "Press SPACE to split, TAB to switch hands, SPACE to lock."],
+      ["02", "TUNE THE PHASE", "Use ← / → or the on-screen arrows to match the master."],
+      ["03", "SPLIT, THEN LOCK", "Split with SPACE; tune both hands, switch with TAB, then lock."],
       ["04", "WATCH THE BASIN", "Expansion speeds the beat. Level 2 pressure is a countdown."]
     ];
     lines.forEach((line, i) => {
