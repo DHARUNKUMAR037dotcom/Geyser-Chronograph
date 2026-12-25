@@ -262,6 +262,12 @@
   function drawGame() {
     drawBackground();
     drawHUD();
+    if (level === 2) {
+      roundedRect(488, 194, 499, 137, 20, "rgba(181,226,188,.045)", "rgba(205,241,207,.18)");
+      roundedRect(488, 388, 499, 137, 20, "rgba(150,205,202,.045)", "rgba(164,224,225,.18)");
+      text("NORTH LANE", 965, 207, 9, "#c2d8be", "right", 500, "DM Mono, Consolas, monospace");
+      text("SOUTH LANE", 965, 401, 9, "#b4d7d2", "right", 500, "DM Mono, Consolas, monospace");
+    }
     const masterPos = { x: 205, y: 354 };
     machine(masterPos.x, masterPos.y, 72, masterAngle, { master: true });
     text("MASTER", masterPos.x, 447, 12, "#ffd989", "center", 700, "DM Mono, Consolas, monospace");
