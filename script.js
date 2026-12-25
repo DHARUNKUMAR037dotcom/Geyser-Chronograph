@@ -599,11 +599,11 @@
     }
     if (state !== "playing") return;
     if (event.key === "ArrowUp") {
+      cancelSplit();
       for (let i = 1; i <= relays.length; i++) {
         const index = (selected + i) % relays.length;
         if (!relays[index].synced) { selected = index; break; }
       }
-      cancelSplit();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       tuneSelected(event.key === "ArrowRight" ? 1 : -1);
     } else if (event.code === "Space") activate();
