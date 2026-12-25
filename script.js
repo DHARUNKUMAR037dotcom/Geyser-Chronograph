@@ -41,6 +41,7 @@
   const wrapAngle = (n) => ((n % TAU) + TAU) % TAU;
   const angleDistance = (a, b) => Math.abs(((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI);
   const rand = (min, max) => min + Math.random() * (max - min);
+  const formatScore = (value) => String(Math.max(0, Math.floor(value))).padStart(5, "0");
 
   function readBestScore() {
     try {
@@ -245,7 +246,7 @@
     text("FIELD STATION 07", 28, 29, 10, "#9cb9a6", "left", 500, "DM Mono, Consolas, monospace");
     text(`LEVEL 0${level}  /  ${level === 1 ? "TRAINING GROUNDS" : "FUMAROLE RIDGE"}`, 28, 58, 18, "#ecf4dc", "left", 700);
     text("SCORE", 470, 26, 9, "#a7bdb0", "center", 500, "DM Mono, Consolas, monospace");
-    text(String(score).padStart(5, "0"), 470, 53, 22, "#f5d58b", "center", 700, "DM Mono, Consolas, monospace");
+    text(formatScore(score), 470, 53, 22, "#f5d58b", "center", 700, "DM Mono, Consolas, monospace");
     text("MASTER BEAT", 625, 26, 9, "#a7bdb0", "center", 500, "DM Mono, Consolas, monospace");
     text(`${Math.round(wrapAngle(masterAngle) / TAU * 360)}°`, 625, 53, 20, "#ffd278", "center", 700, "DM Mono, Consolas, monospace");
     const urgent = remaining < 20;
@@ -258,7 +259,7 @@
     const phaseProgress = clamp(phaseClock / phaseDuration, 0, 1);
     roundedRect(962, 78, 100, 4, 2, "rgba(8,24,23,.7)");
     roundedRect(962, 78, 100 * phaseProgress, 2, 1, phase === "EXPANSION" ? "#ffcc7c" : "#91dcf1");
-    text(`BEST ${String(best).padStart(5, "0")}`, 1154, 28, 9, "#9cb9a6", "right", 500, "DM Mono, Consolas, monospace");
+    text(`BEST ${formatScore(best)}`, 1154, 28, 9, "#9cb9a6", "right", 500, "DM Mono, Consolas, monospace");
     text(`${relays.filter(r => r.synced).length} / ${relays.length} RELAYS LOCKED`, 1154, 58, 10, "#c8e5ce", "right", 600, "DM Mono, Consolas, monospace");
     button("Ⅱ", 1141, 71, 37, 27, "pause", false);
   }
@@ -333,7 +334,7 @@
     text("GEYSER", 600, 235, 60, "#eff5dc", "center", 800);
     text("CHRONOGRAPH", 600, 294, 51, "#a4f5c2", "center", 800);
     text("Tune the relays. Catch the beat. Keep the basin calm.", 600, 343, 16, "#c6d9c7", "center", 400);
-    text(`BEST SCORE  ${String(best).padStart(5, "0")}`, 600, 378, 10, "#edcf91", "center", 500, "DM Mono, Consolas, monospace");
+    text(`BEST SCORE  ${formatScore(best)}`, 600, 378, 10, "#edcf91", "center", 500, "DM Mono, Consolas, monospace");
     button("START TRAINING", 365, 416, 215, 58, "level1", true, "LEVEL 01 • EASY");
     button("ADVANCED RUN", 620, 416, 215, 58, "level2", false, "LEVEL 02 • HARD");
     button("HOW TO PLAY", 443, 493, 150, 43, "how", false);
@@ -370,7 +371,7 @@
     text(title, 600, 252, 34, "#eff5dc", "center", 800);
     text(subtitle, 600, 300, 13, "#b8cebd", "center", 400);
     if (state === "complete") {
-      text(`FINAL SCORE  ${String(score).padStart(5, "0")}`, 600, 348, 18, "#f5d58b", "center", 700, "DM Mono, Consolas, monospace");
+      text(`FINAL SCORE  ${formatScore(score)}`, 600, 348, 18, "#f5d58b", "center", 700, "DM Mono, Consolas, monospace");
       text("ALL RELAYS IN PERFECT HARMONY", 600, 379, 10, "#a4f5c2", "center", 500, "DM Mono, Consolas, monospace");
     }
     actions.forEach((a, i) => button(a.label, 391 + i * (actions.length === 1 ? 0 : 213), 426, actions.length === 1 ? 418 : 195, 56, a.action, i === 0));
